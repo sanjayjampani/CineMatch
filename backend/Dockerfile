@@ -15,6 +15,7 @@ USER user
 ENV PYTHONUNBUFFERED=1 \
     HF_HOME=/home/user/.cache/huggingface \
     HF_HUB_DISABLE_TELEMETRY=1 \
+    PYTHONUSERBASE=/home/user/.local \
     PATH="/home/user/.local/bin:$PATH"
 WORKDIR /home/user/app
 
@@ -32,6 +33,9 @@ RUN python -c "import nltk;[nltk.download(p) for p in ['stopwords','wordnet','om
  && python scripts/build_corpus.py \
  && python scripts/build_index.py \
  && python -c "from app.config import settings; from sentence_transformers import CrossEncoder; CrossEncoder(settings.reranker_model)"
+
+# Models are baked in above; never reach the Hub at runtime.
+ENV HF_HUB_OFFLINE=1
 
 EXPOSE 7860
 CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}
