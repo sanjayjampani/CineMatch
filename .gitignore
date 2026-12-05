@@ -1,0 +1,64 @@
+# Node modules
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# dotenv environment variables
+.env
+.env.*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# VSCode settings
+.vscode/
+
+# Mac system files
+*.DS_Store
+
+# IDE files
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Misc
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Next.js / frontend build
+.next/
+out/
+frontend/.next/
+
+# CineMatch generated artifacts (reproducible via scripts/) — keep repo lean
+backend/data/raw/
+backend/data/embeddings.npy
+backend/data/lexical_tokens.pkl
+backend/data/faiss.index
+backend/data/index_meta.json
+backend/data/corpus.json
+
+# root-level mock fixtures generated for the frontend
+/frontend_mock_search.json
+/frontend_mock_stats.json
+
+# Node lock files
+package-lock.json
+frontend/package-lock.json
+backend/package-lock.json
+
+
