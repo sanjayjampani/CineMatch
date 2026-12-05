@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
+    loader: "custom",
+    loaderFile: "./lib/tmdbLoader.ts",
     remotePatterns: [
       {
         protocol: "https",
