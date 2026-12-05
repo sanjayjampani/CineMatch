@@ -1,6 +1,6 @@
 # CineMatch backend — self-contained image (models + index baked in for fast cold starts).
 # Tuned for Hugging Face Spaces (non-root user, listens on 7860) and also works on
-# Render / Railway / Fly.io (they inject $PORT).
+# Render / Railway / Fly.io (they inject $PORT) and Vercel (set PORT=7860 in project settings).
 FROM python:3.11-slim
 
 # Hugging Face Spaces runs containers as UID 1000; create that user.
@@ -19,7 +19,9 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /home/user/app
 
 COPY --chown=user requirements.txt .
-RUN pip install --no-cache-dir --upgrade -r requirements.txt
+# CPU-only torch wheels; the default Linux wheel bundles CUDA and adds several GB.
+RUN pip install --no-cache-dir --upgrade \
+      --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
 
 COPY --chown=user . .
 
@@ -28,7 +30,8 @@ COPY --chown=user . .
 # build_corpus skips it gracefully if it isn't present.)
 RUN python -c "import nltk;[nltk.download(p) for p in ['stopwords','wordnet','omw-1.4']]" \
  && python scripts/build_corpus.py \
- && python scripts/build_index.py
+ && python scripts/build_index.py \
+ && python -c "from app.config import settings; from sentence_transformers import CrossEncoder; CrossEncoder(settings.reranker_model)"
 
 EXPOSE 7860
 CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}

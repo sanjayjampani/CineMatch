@@ -14,8 +14,11 @@ import type {
   Suggestion,
 } from "./types";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+// Production builds default to same-origin, where the deployment routes /api/* to the backend.
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ??
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000")
+).replace(/\/$/, "");
 
 const FORCE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "1";
 
@@ -26,10 +29,13 @@ function withDerivedTotal(res: SearchResponse): SearchResponse {
   return { ...res, timing_ms: { ...t, total: Math.round(sum * 10) / 10 } };
 }
 
-/** Wrap fetch with a timeout so a hung backend falls back quickly to mock. */
+/**
+ * Wrap fetch with a timeout so a hung backend falls back to mock. Long enough to
+ * cover a cold start, when the backend loads its models before answering.
+ */
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6000);
+  const timeout = setTimeout(() => controller.abort(), 45000);
   try {
     const res = await fetch(`${API_URL}${path}`, {
       ...init,
